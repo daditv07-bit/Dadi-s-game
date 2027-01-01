@@ -1,24 +1,23 @@
 {
-  "name": "Ludo Star Dadi",
-  "short_name": "Ludo Star",
-  "start_url": "/Dadi-s-game/web/index.html",
+  "name": "Ludo star",
+  "short_name": "Ludo star",
+  "description": "Ludo Star web game",
+  "start_url": "/Dadi-s-game/web/",
   "scope": "/Dadi-s-game/",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
   "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/Dadi-s-game/web/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "/Dadi-s-game/web/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
