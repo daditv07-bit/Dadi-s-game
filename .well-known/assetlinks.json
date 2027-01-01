@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.daditv07_bit.twa",
+        "sha256_cert_fingerprints": ["1F:56:78:38:D2:C2:FA:29:5E:F7:B3:76:9E:94:6C:2A:65:52:4B:F3:55:A6:65:E1:9A:94:3E:CD:60:1F:2E:0F"]
+      }
+    }]
