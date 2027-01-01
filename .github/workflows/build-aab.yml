@@ -36,7 +36,6 @@ jobs:
       - name: Init & Build TWA
         env:
           KEYSTORE_PASS: "DadiLudoPass123"
-          JAVA_HOME: ${{ env.JAVA_HOME }}
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cd twa
@@ -62,7 +61,8 @@ jobs:
             "appVersionName": "1.0.0"
           }
           EOF
-          printf "n\n" | bubblewrap build --skipPwaValidation
+          JDK_PATH="${JAVA_HOME:-$(dirname $(dirname $(readlink -f $(which java))))}"
+          printf "n\n%s\n%s\n" "$JDK_PATH" "$ANDROID_HOME" | bubblewrap build --skipPwaValidation
 
       - name: Print SHA-256
         env:
