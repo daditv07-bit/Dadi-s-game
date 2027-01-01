@@ -38,7 +38,29 @@ jobs:
           KEYSTORE_PASS: "DadiLudoPass123"
         run: |
           cd twa
-          yes y | bubblewrap init --manifest=https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest
+          cat << 'EOF' > twa-manifest.json
+          {
+            "packageId": "com.daditv07.ludostar",
+            "host": "daditv07-bit.github.io",
+            "name": "Ludo Star",
+            "launcherName": "Ludo Star",
+            "display": "standalone",
+            "themeColor": "#000000",
+            "navigationColor": "#000000",
+            "backgroundColor": "#000000",
+            "enableNotifications": false,
+            "startUrl": "/Dadi-s-game/web/",
+            "iconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "maskableIconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "signingKey": {
+              "path": "./keystore.jks",
+              "alias": "dadi"
+            },
+            "appVersionCode": 1,
+            "appVersionName": "1.0.0"
+          }
+          EOF
+          bubblewrap update --skipPwaValidation || true
           bubblewrap build --skipPwaValidation
 
       - name: Print SHA-256
