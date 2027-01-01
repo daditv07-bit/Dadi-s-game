@@ -6,163 +6,189 @@
   <title>أسامر عبدالله — Ludo Star Clone</title>
   <style>
     :root {
-      --bg: #0c0c12;
-      --card: #161622;
-      --red: #e11d48;
-      --green: #16a34a;
-      --yellow: #eab308;
-      --blue: #2563eb;
+      --bg: #07070c;
+      --card: rgba(20, 20, 34, 0.94);
+      --red: #ff0037;
+      --red-dark: #990020;
+      --green: #00d65b;
+      --green-dark: #007330;
+      --yellow: #ffd000;
+      --yellow-dark: #b38600;
+      --blue: #005eff;
+      --blue-dark: #002d8a;
       --track-bg: #ffffff;
       --track-border: #cbd5e1;
-      --player-color: #e11d48;
+      --player-color: #ff0037;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 0, 55, 0.22), transparent 38%),
+        radial-gradient(circle at 82% 14%, rgba(0, 214, 91, 0.2), transparent 38%),
+        radial-gradient(circle at 82% 88%, rgba(255, 208, 0, 0.2), transparent 40%),
+        radial-gradient(circle at 18% 88%, rgba(0, 94, 255, 0.22), transparent 40%),
+        var(--bg);
       color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px;
-      gap: 10px;
+      padding: 14px 10px 26px;
+      gap: 11px;
     }
     .brand { text-align: center; }
-    .brand h1 { margin: 0; font-size: 21px; font-weight: 900; }
-    .brand .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(20px, 4vw, 27px);
+      font-weight: 950;
+      background: linear-gradient(90deg, #ff2a5f, #ffd000, #00e676, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand .sub { font-size: 12px; color: #cbd5e1; margin-top: 3px; font-weight: 600; }
 
-    .modes {
+    .top-bar {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
     }
     .mode-btn {
-      background: #1f1f2e;
+      background: rgba(28, 28, 46, 0.92);
       color: #e2e8f0;
-      border: 1px solid #34344d;
-      padding: 7px 12px;
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 13px;
+      border-radius: 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
     .mode-btn.active {
       background: var(--player-color);
       color: #fff;
-      border-color: transparent;
+      border-color: rgba(255,255,255,0.45);
     }
 
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 11px;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
     }
     button.action-btn {
-      background: var(--player-color);
+      background: linear-gradient(145deg, var(--player-color), #111827);
       color: #fff;
-      border: 0;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--player-color) 45%, transparent);
     }
-    button.action-btn:active { transform: scale(0.96); }
-    button.secondary { background: #27273a; color: #f8fafc; }
+    button.action-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    button.secondary {
+      background: #222236;
+      color: #f8fafc;
+      border-color: rgba(255,255,255,0.16);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
 
     .dice-wrap {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
       background: var(--player-color);
-      padding: 4px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-      transition: background 0.2s ease;
+      padding: 5px;
+      box-shadow: 0 0 24px color-mix(in srgb, var(--player-color) 65%, transparent);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
     .dice {
       width: 100%;
       height: 100%;
-      border-radius: 10px;
-      background: #ffffff;
+      border-radius: 13px;
+      background: radial-gradient(circle at 30% 25%, #ffffff, #e2e8f0);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      padding: 6px;
+      padding: 7px;
       gap: 2px;
       align-items: center;
       justify-items: center;
     }
-    .dice.rolling { animation: diceSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .dice.rolling { animation: diceSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes diceSpin {
       0%   { transform: rotate(0deg) scale(1); }
-      35%  { transform: rotate(140deg) scale(1.14); }
-      70%  { transform: rotate(280deg) scale(0.94); }
+      35%  { transform: rotate(145deg) scale(1.18); }
+      70%  { transform: rotate(285deg) scale(0.92); }
       100% { transform: rotate(360deg) scale(1); }
     }
     .pip {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--player-color);
       opacity: 0;
-      transition: opacity 0.12s ease, background 0.2s ease;
     }
     .pip.on { opacity: 1; }
 
     #status {
-      font-size: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
       background: var(--card);
-      padding: 8px 14px;
-      border-radius: 12px;
+      padding: 9px 16px;
+      border-radius: 14px;
       border: 2px solid var(--player-color);
       text-align: center;
-      max-width: 460px;
-      transition: border-color 0.2s ease;
+      max-width: 540px;
     }
 
+    .board-frame {
+      padding: 8px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ffd000, #ff0037, #005eff, #00d65b);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
     .board {
-      width: min(94vw, 450px);
+      width: min(96vw, 540px);
       aspect-ratio: 1 / 1;
       display: grid;
       grid-template-columns: repeat(15, 1fr);
       grid-template-rows: repeat(15, 1fr);
-      background: #e2e8f0;
-      border: 3px solid #facc15;
-      border-radius: 16px;
+      background: #dbe3ee;
+      border-radius: 18px;
       overflow: hidden;
       padding: 4px;
-      gap: 1px;
-      position: relative;
+      gap: 1.5px;
     }
     .cell {
       background: var(--track-bg);
       border: 1px solid var(--track-border);
-      border-radius: 3px;
+      border-radius: 4px;
       position: relative;
       display: grid;
       place-items: center;
     }
-    .base-r { background: rgba(225, 29, 72, 0.18); border-color: rgba(225, 29, 72, 0.45); }
-    .base-g { background: rgba(22, 163, 74, 0.18); border-color: rgba(22, 163, 74, 0.45); }
-    .base-y { background: rgba(234, 179, 8, 0.22); border-color: rgba(234, 179, 8, 0.55); }
-    .base-b { background: rgba(37, 99, 235, 0.18); border-color: rgba(37, 99, 235, 0.45); }
+    .base-r { background: radial-gradient(circle at 30% 30%, #ff4d73, var(--red) 65%, var(--red-dark)); }
+    .base-g { background: radial-gradient(circle at 30% 30%, #4dff96, var(--green) 65%, var(--green-dark)); }
+    .base-y { background: radial-gradient(circle at 30% 30%, #ffe66d, var(--yellow) 65%, var(--yellow-dark)); }
+    .base-b { background: radial-gradient(circle at 30% 30%, #5c9eff, var(--blue) 65%, var(--blue-dark)); }
 
-    .home-r { background: var(--red); border-color: var(--red); }
-    .home-g { background: var(--green); border-color: var(--green); }
-    .home-y { background: var(--yellow); border-color: var(--yellow); }
-    .home-b { background: var(--blue); border-color: var(--blue); }
+    .home-r { background: linear-gradient(135deg, #ff1744, var(--red-dark)); }
+    .home-g { background: linear-gradient(135deg, #00e676, var(--green-dark)); }
+    .home-y { background: linear-gradient(135deg, #ffea00, var(--yellow-dark)); }
+    .home-b { background: linear-gradient(135deg, #2979ff, var(--blue-dark)); }
 
     .safe::after {
       content: "★";
-      font-size: 11px;
-      color: #ca8a04;
+      font-size: clamp(10px, 2.2vw, 15px);
+      color: #d97706;
       pointer-events: none;
     }
-
     .center-home {
       grid-column: 7 / span 3;
       grid-row: 7 / span 3;
@@ -174,106 +200,177 @@
       );
       display: grid;
       place-items: center;
-      border-radius: 8px;
-      font-weight: 900;
+      border-radius: 10px;
+      border: 2px solid #ffffff;
+      font-weight: 950;
       color: #fff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
-      font-size: 13px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+      font-size: clamp(12px, 2.8vw, 17px);
     }
 
     .token {
-      width: 82%;
-      height: 82%;
+      width: 84%;
+      height: 84%;
       border-radius: 50%;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-      display: grid;
-      place-items: center;
-      font-size: 9px;
-      font-weight: 900;
-      color: #fff;
+      border: 2.5px solid #ffffff;
+      position: relative;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
-    .token.movable { outline: 2px solid #111827; transform: scale(1.1); }
-    .t0 { background: var(--red); }
-    .t1 { background: var(--green); }
-    .t2 { background: var(--yellow); color: #111827; }
-    .t3 { background: var(--blue); }
+    .token::after {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 42%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      transform: rotate(-22deg);
+      pointer-events: none;
+    }
+    .token.movable {
+      outline: 3px solid #0f172a;
+      transform: scale(1.14);
+      animation: tokenPulse 0.9s infinite alternate ease-in-out;
+      z-index: 5;
+    }
+    @keyframes tokenPulse {
+      from { box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 6px 14px rgba(0,0,0,0.55); }
+      to   { box-shadow: 0 0 0 5px rgba(255,208,0,0.95), 0 10px 22px rgba(0,0,0,0.75); }
+    }
+    .t0 { background: radial-gradient(circle at 32% 28%, #ff6b8b, var(--red) 55%, #660016); }
+    .t1 { background: radial-gradient(circle at 32% 28%, #7bffb2, var(--green) 55%, #004d20); }
+    .t2 { background: radial-gradient(circle at 32% 28%, #fff08a, var(--yellow) 55%, #7a5a00); }
+    .t3 { background: radial-gradient(circle at 32% 28%, #7ab2ff, var(--blue) 55%, #001f66); }
 
-    /* نافذة نهاية المباراة */
-    .end-modal {
+    .modal {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 10, 0.78);
+      background: rgba(5, 5, 12, 0.86);
+      backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      z-index: 50;
+      padding: 16px;
+      z-index: 60;
     }
-    .end-modal.show { display: flex; }
-    .end-card {
-      width: min(92vw, 360px);
-      background: #161622;
-      border: 2px solid #facc15;
-      border-radius: 18px;
+    .modal.show { display: flex; }
+    .modal-card {
+      width: min(94vw, 420px);
+      background: #141424;
+      border: 2px solid #ffd000;
+      border-radius: 22px;
       padding: 22px 18px;
-      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      gap: 13px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.8);
     }
-    .end-card h2 { margin: 0; font-size: 24px; color: #facc15; }
-    .end-card p { margin: 0; font-size: 15px; color: #f8fafc; font-weight: 700; }
-    .end-actions {
+    .modal-card h2 { margin: 0; font-size: 21px; color: #ffd000; text-align: center; }
+    .setup-modes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .setup-mode-btn {
+      background: #202036;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 9px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .setup-mode-btn.active {
+      background: var(--red);
+      border-color: #fff;
+    }
+    .name-inputs {
       display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-top: 6px;
+      flex-direction: column;
+      gap: 9px;
     }
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      flex-shrink: 0;
+    }
+    .name-row input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #0c0c16;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: center;
+      margin: 0;
+    }
+    .end-actions { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="brand">
     <h1>أسامر عبدالله — Ludo Star Clone</h1>
-    <div class="sub" id="modeLabel">الوضع: سولو (أسامر ضد 3 بوتات)</div>
+    <div class="sub" id="modeLabel">الوضع: سولو (1 لاعب ضد 3 AI)</div>
   </div>
 
-  <div class="modes">
-    <button class="mode-btn active" data-mode="solo">سولو (1v3 بوت)</button>
-    <button class="mode-btn" data-mode="2p">ثنائي (2P)</button>
-    <button class="mode-btn" data-mode="3p">ثلاثي (3P)</button>
-    <button class="mode-btn" data-mode="4p">رباعي (4P)</button>
-    <button class="mode-btn" id="botToggleBtn">البوتات: مشغّلة</button>
+  <div class="top-bar">
+    <button class="mode-btn active" id="setupOpenBtn">تغيير الوضع والأسماء</button>
   </div>
 
   <div class="controls">
     <div class="dice-wrap">
       <div class="dice" id="dice">
-        <span class="pip" data-i="0"></span>
-        <span class="pip" data-i="1"></span>
-        <span class="pip" data-i="2"></span>
-        <span class="pip" data-i="3"></span>
-        <span class="pip" data-i="4"></span>
-        <span class="pip" data-i="5"></span>
-        <span class="pip" data-i="6"></span>
-        <span class="pip" data-i="7"></span>
-        <span class="pip" data-i="8"></span>
+        <span class="pip" data-i="0"></span><span class="pip" data-i="1"></span><span class="pip" data-i="2"></span>
+        <span class="pip" data-i="3"></span><span class="pip" data-i="4"></span><span class="pip" data-i="5"></span>
+        <span class="pip" data-i="6"></span><span class="pip" data-i="7"></span><span class="pip" data-i="8"></span>
       </div>
     </div>
     <button class="action-btn" id="rollBtn">ارمي النرد</button>
     <button class="action-btn secondary" id="resetBtn">إعادة</button>
   </div>
 
-  <div id="status">الدور: أسامر عبدالله (الأحمر) | ارمي النرد</div>
-  <div class="board" id="board"></div>
+  <div id="status">الدور: أسامر عبدالله | ارمي النرد</div>
 
-  <div class="end-modal" id="endModal" aria-live="polite">
-    <div class="end-card">
+  <div class="board-frame">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="modal show" id="setupModal">
+    <div class="modal-card">
+      <h2>تسجيل أسماء اللاعبين</h2>
+      <div class="setup-modes">
+        <button class="setup-mode-btn active" data-setup="solo_ai">سولو (1 ضد 3 AI)</button>
+        <button class="setup-mode-btn" data-setup="duo_ai">ثنائي ضد AI (2v2)</button>
+        <button class="setup-mode-btn" data-setup="pvp_2">1 ضد 1 (شخصان)</button>
+        <button class="setup-mode-btn" data-setup="pvp_2v2">2 ضد 2 (4 أشخاص)</button>
+        <button class="setup-mode-btn" data-setup="pvp_3">ثلاثي (3 أشخاص)</button>
+        <button class="setup-mode-btn" data-setup="pvp_4">رباعي (4 أشخاص)</button>
+      </div>
+      <div class="name-inputs" id="nameInputs"></div>
+      <p class="hint" id="setupHint">اكتب اسم اللاعب الحقيقي والباقي ذكاء اصطناعي</p>
+      <button class="action-btn" id="startGameBtn">ابدأ المباراة</button>
+    </div>
+  </div>
+
+  <div class="modal" id="endModal" aria-live="polite">
+    <div class="modal-card">
       <h2>تهانينا!</h2>
-      <p id="winnerText">فاز أسامر عبدالله!</p>
+      <p class="hint" id="winnerText" style="font-size:16px;color:#fff;font-weight:900;">فاز أسامر عبدالله!</p>
       <div class="end-actions">
         <button class="action-btn" id="replayBtn">إعادة المباراة</button>
         <button class="action-btn secondary" id="exitBtn">الخروج</button>
@@ -290,8 +387,7 @@
     ];
     const START_IDX = [0, 13, 26, 39];
     const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-    const COLORS = ["#e11d48", "#16a34a", "#eab308", "#2563eb"];
-    const COLOR_NAMES = ["الأحمر", "الأخضر", "الأصفر", "الأزرق"];
+    const COLORS = ["#ff0037", "#00d65b", "#ffd000", "#005eff"];
     const BASES = [
       [[1,1],[1,4],[4,1],[4,4]],
       [[1,10],[1,13],[4,10],[4,13]],
@@ -302,15 +398,60 @@
       1: [4], 2: [0, 8], 3: [0, 4, 8],
       4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
     };
-    const MODES = {
-      solo: { count: 4, bots: [false, true, true, true], label: "الوضع: سولو (أسامر ضد 3 بوتات)" },
-      "2p": { count: 2, bots: [false, false, true, true], label: "الوضع: ثنائي (2 لاعبين)" },
-      "3p": { count: 3, bots: [false, false, false, true], label: "الوضع: ثلاثي (3 لاعبين)" },
-      "4p": { count: 4, bots: [false, false, false, false], label: "الوضع: رباعي (4 لاعبين)" }
+
+    const SETUP_CONFIG = {
+      solo_ai: {
+        label: "الوضع: سولو (1 شخص ضد 3 AI)",
+        hint: "سجّل اسمك فقط والـ 3 الآخرون ذكاء اصطناعي",
+        count: 4,
+        humanCount: 1,
+        bots: [false, true, true, true],
+        defaults: ["أسامر عبدالله"]
+      },
+      duo_ai: {
+        label: "الوضع: ثنائي ضد AI (2 أشخاص ضد 2 AI)",
+        hint: "سجّلا اسميكما والـ 2 الآخرون ذكاء اصطناعي",
+        count: 4,
+        humanCount: 2,
+        bots: [false, false, true, true],
+        defaults: ["أسامر عبدالله", "اللاعب 2"]
+      },
+      pvp_2: {
+        label: "الوضع: 1 ضد 1 (شخصان حقيقيان)",
+        hint: "سجّلا اسمَي الشخصين",
+        count: 2,
+        humanCount: 2,
+        bots: [false, false, false, false],
+        defaults: ["أسامر عبدالله", "الخصم"]
+      },
+      pvp_2v2: {
+        label: "الوضع: 2 ضد 2 (4 أشخاص حقيقيين)",
+        hint: "سجّلوا أسماء الأشخاص الأربعة",
+        count: 4,
+        humanCount: 4,
+        bots: [false, false, false, false],
+        defaults: ["أسامر عبدالله", "اللاعب 2", "اللاعب 3", "اللاعب 4"]
+      },
+      pvp_3: {
+        label: "الوضع: ثلاثي (3 أشخاص حقيقيين)",
+        hint: "سجّلوا أسماء الأشخاص الثلاثة",
+        count: 3,
+        humanCount: 3,
+        bots: [false, false, false, false],
+        defaults: ["أسامر عبدالله", "اللاعب 2", "اللاعب 3"]
+      },
+      pvp_4: {
+        label: "الوضع: رباعي (4 أشخاص حقيقيين)",
+        hint: "سجّلوا أسماء الأشخاص الأربعة",
+        count: 4,
+        humanCount: 4,
+        bots: [false, false, false, false],
+        defaults: ["أسامر عبدالله", "اللاعب 2", "اللاعب 3", "اللاعب 4"]
+      }
     };
 
-    let mode = "solo";
-    let botsEnabled = true;
+    let setupKey = "solo_ai";
+    let playerNames = ["أسامر عبدالله", "AI 1", "AI 2", "AI 3"];
     let turn = 0;
     let sixes = 0;
     let pendingDice = null;
@@ -323,21 +464,42 @@
     const rollBtn = document.getElementById("rollBtn");
     const statusEl = document.getElementById("status");
     const modeLabel = document.getElementById("modeLabel");
-    const botToggleBtn = document.getElementById("botToggleBtn");
+    const setupModal = document.getElementById("setupModal");
+    const nameInputsEl = document.getElementById("nameInputs");
+    const setupHintEl = document.getElementById("setupHint");
     const endModal = document.getElementById("endModal");
     const winnerText = document.getElementById("winnerText");
     const pips = Array.from(document.querySelectorAll(".pip"));
 
-    function playerName(p) {
-      if (p === 0) return "أسامر عبدالله (الأحمر)";
-      return `${COLOR_NAMES[p]}${isBotTurn(p) ? " — بوت" : ""}`;
+    function buildNameInputs() {
+      const cfg = SETUP_CONFIG[setupKey];
+      setupHintEl.textContent = cfg.hint;
+      nameInputsEl.innerHTML = "";
+      for (let i = 0; i < cfg.humanCount; i++) {
+        const row = document.createElement("div");
+        row.className = "name-row";
+        const dot = document.createElement("span");
+        dot.className = "color-dot";
+        dot.style.background = COLORS[i];
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 22;
+        inp.placeholder = `اسم الشخص ${i + 1}`;
+        inp.value = cfg.defaults[i] || `اللاعب ${i + 1}`;
+        inp.dataset.idx = i;
+        row.appendChild(dot);
+        row.appendChild(inp);
+        nameInputsEl.appendChild(row);
+      }
     }
 
     function isBotTurn(p) {
       if (gameOver) return false;
-      if (p === 0) return false;
-      if (mode === "solo") return true;
-      return botsEnabled && MODES[mode].bots[p];
+      return SETUP_CONFIG[setupKey].bots[p];
+    }
+
+    function playerName(p) {
+      return isBotTurn(p) ? `${playerNames[p]} (AI)` : playerNames[p];
     }
 
     function setPips(val) {
@@ -375,7 +537,6 @@
       } catch (_) {}
     }
 
-    // صوت "طرن" عند دخول بيدق للبيت
     function homeTone() {
       beep(880, 0.09);
       setTimeout(() => beep(1320, 0.16), 85);
@@ -389,7 +550,7 @@
 
     function render() {
       applyTurnTheme();
-      const activeCount = MODES[mode].count;
+      const activeCount = SETUP_CONFIG[setupKey].count;
       boardEl.innerHTML = "";
       const grid = Array.from({ length: 15 }, () => Array(15).fill(null));
 
@@ -437,7 +598,6 @@
             const tok = document.createElement("div");
             const isMovable = p === turn && movable.has(i) && !isBotTurn(turn);
             tok.className = `token t${p}` + (isMovable ? " movable" : "");
-            tok.textContent = i + 1;
             if (isMovable) tok.addEventListener("click", () => moveToken(i));
             cell.appendChild(tok);
           }
@@ -448,7 +608,7 @@
 
     function advanceTurn() {
       sixes = 0;
-      turn = (turn + 1) % MODES[mode].count;
+      turn = (turn + 1) % SETUP_CONFIG[setupKey].count;
     }
 
     function finishGame(winnerIdx) {
@@ -468,13 +628,13 @@
 
       tokens[turn][idx] = tokens[turn][idx] === -1 ? 0 : tokens[turn][idx] + dice;
       const enteredHome = tokens[turn][idx] >= 56;
-      let note = enteredHome ? `بيدق ${idx + 1} دخل للبيت!` : `بيدق ${idx + 1} تقدم`;
+      let note = enteredHome ? "بيدق دخل للبيت!" : "بيدق تقدم";
       if (enteredHome) homeTone();
 
       let captured = false;
       const gPos = globalPos(turn, tokens[turn][idx]);
       if (gPos !== null && !SAFE.has(gPos)) {
-        for (let op = 0; op < MODES[mode].count; op++) {
+        for (let op = 0; op < SETUP_CONFIG[setupKey].count; op++) {
           if (op === turn) continue;
           tokens[op] = tokens[op].map(s => {
             if (globalPos(op, s) === gPos) {
@@ -508,7 +668,7 @@
         const nextStep = tokens[turn][idx] === -1 ? 0 : tokens[turn][idx] + dice;
         const gPos = globalPos(turn, nextStep);
         if (gPos === null || SAFE.has(gPos)) return false;
-        for (let op = 0; op < MODES[mode].count; op++) {
+        for (let op = 0; op < SETUP_CONFIG[setupKey].count; op++) {
           if (op !== turn && tokens[op].some(s => globalPos(op, s) === gPos)) return true;
         }
         return false;
@@ -517,7 +677,6 @@
 
       const outMove = movable.find(idx => tokens[turn][idx] === -1 && dice === 6);
       if (outMove !== undefined) return outMove;
-
       return movable[0];
     }
 
@@ -606,7 +765,7 @@
       gameOver = false;
       tokens = Array.from({ length: 4 }, () => [-1, -1, -1, -1]);
       pips.forEach(p => p.classList.remove("on"));
-      modeLabel.textContent = MODES[mode].label;
+      modeLabel.textContent = SETUP_CONFIG[setupKey].label;
       statusEl.textContent = `الدور: ${playerName(turn)} | ارمي النرد`;
       render();
     }
@@ -618,22 +777,33 @@
       pendingDice = null;
       isRolling = false;
       rollBtn.disabled = true;
-      statusEl.textContent = "تم الخروج من المباراة — اضغط إعادة لبدء لعبة جديدة";
+      statusEl.textContent = "تم الخروج من المباراة — اضغط تغيير الوضع والأسماء أو إعادة";
     }
 
-    document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
+    document.querySelectorAll(".setup-mode-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn[data-mode]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".setup-mode-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        mode = btn.dataset.mode;
-        resetGame();
+        setupKey = btn.dataset.setup;
+        buildNameInputs();
       });
     });
 
-    botToggleBtn.addEventListener("click", () => {
-      botsEnabled = !botsEnabled;
-      botToggleBtn.textContent = `البوتات: ${botsEnabled ? "مشغّلة" : "متوقفة"}`;
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+      const inputs = Array.from(nameInputsEl.querySelectorAll("input"));
+      playerNames = ["AI 1", "AI 2", "AI 3", "AI 4"];
+      inputs.forEach((inp, i) => {
+        const val = inp.value.trim();
+        playerNames[i] = val || `اللاعب ${i + 1}`;
+      });
+      setupModal.classList.remove("show");
       resetGame();
+    });
+
+    document.getElementById("setupOpenBtn").addEventListener("click", () => {
+      clearTimeout(window._botTimer);
+      buildNameInputs();
+      setupModal.classList.add("show");
     });
 
     rollBtn.addEventListener("click", rollDice);
@@ -641,7 +811,7 @@
     document.getElementById("replayBtn").addEventListener("click", resetGame);
     document.getElementById("exitBtn").addEventListener("click", exitGame);
 
-    render();
+    buildNameInputs();
   </script>
 </body>
 </html>
