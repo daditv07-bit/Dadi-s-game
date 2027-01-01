@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
 
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
@@ -36,6 +36,8 @@ jobs:
       - name: Init & Build TWA
         env:
           KEYSTORE_PASS: "DadiLudoPass123"
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cd twa
           cat << 'EOF' > twa-manifest.json
@@ -60,8 +62,7 @@ jobs:
             "appVersionName": "1.0.0"
           }
           EOF
-          bubblewrap update --skipPwaValidation || true
-          bubblewrap build --skipPwaValidation
+          printf "n\n" | bubblewrap build --skipPwaValidation
 
       - name: Print SHA-256
         env:
