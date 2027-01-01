@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Star Clone - Live Preview</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #0b0b10;
+      color: #f4f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+      gap: 14px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    button {
+      background: #7c3aed;
+      color: #fff;
+      border: 0;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #272736;
+    }
+    .track {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(22px, 1fr));
+      gap: 4px;
+      max-width: 700px;
+      width: 100%;
+    }
+    .tile {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: #171722;
+      border: 1px solid #2d2d42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .safe { border-color: #eab308; }
+    .p0 { background: #dc2626; color: #fff; }
+    .p1 { background: #2563eb; color: #fff; }
+    .p2 { background: #16a34a; color: #fff; }
+    .p3 { background: #eab308; color: #111; }
+  </style>
+</head>
+<body>
+  <h2>Ludo Star Clone — نسخة اللعب</h2>
+  <div class="controls">
+    <button id="rollBtn">ارمي النرد (1–6)</button>
+    <button id="resetBtn" class="secondary">إعادة المباراة</button>
+    <div id="status">الدور: الأحمر | النرد: -</div>
+  </div>
+  <div class="track" id="track"></div>
+
+  <script>
+    const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    const TOTAL = 52;
+    const NAMES = ["الأحمر", "الأزرق", "الأخضر", "الأصفر"];
+    const CLASSES = ["p0", "p1", "p2", "p3"];
+    const LABELS = ["R", "B", "G", "Y"];
+
+    let turn = 0;
+    let sixes = 0;
+    let pos = [-1, -1, -1, -1];
+
+    const trackEl = document.getElementById("track");
+    const statusEl = document.getElementById("status");
+
+    function render() {
+      trackEl.innerHTML = "";
+      for (let i = 0; i < TOTAL; i++) {
+        const div = document.createElement("div");
+        div.className = "tile" + (SAFE.has(i) ? " safe" : "");
+        const here = [];
+        for (let p = 0; p < 4; p++) {
+          if (pos[p] === i) here.push(p);
+        }
+        if (here.length === 1) {
+          div.classList.add(CLASSES[here[0]]);
+          div.textContent = LABELS[here[0]];
+        } else if (here.length > 1) {
+          div.textContent = "⚔️";
+        } else {
+          div.textContent = i;
+        }
+        trackEl.appendChild(div);
+      }
+    }
+
+    function nextTurn() {
+      sixes = 0;
+      turn = (turn + 1) % 4;
+    }
+
+    document.getElementById("rollBtn").addEventListener("click", () => {
+      const dice = Math.floor(Math.random() * 6) + 1;
+      let msg = "";
+
+      if (dice === 6) {
+        sixes += 1;
+        if (sixes >= 3) {
+          msg = "3 ستات متتالية! راح الدور";
+          nextTurn();
+          statusEl.textContent = `الدور: ${NAMES[turn]} | النرد: ${dice} | ${msg}`;
+          render();
+          return;
+        }
+      } else {
+        sixes = 0;
+      }
+
+      if (pos[turn] === -1) {
+        if (dice === 6) {
+          pos[turn] = 0;
+          msg = "خرج للخانة 0";
+        } else {
+          msg = "يحتاج 6 للخروج";
+        }
+      } else {
+        pos[turn] = (pos[turn] + dice) % TOTAL;
+        msg = `تقدم ${dice}`;
+      }
+
+      let capturedAny = false;
+      if (pos[turn] >= 0 && !SAFE.has(pos[turn])) {
+        for (let p = 0; p < 4; p++) {
+          if (p !== turn && pos[p] === pos[turn]) {
+            pos[p] = -1;
+            capturedAny = true;
+          }
+        }
+        if (capturedAny) msg += " — أكل الخصم!";
+      }
+
+      statusEl.textContent = `الدور: ${NAMES[turn]} | النرد: ${dice} | ${msg}`;
+      if (dice !== 6 && !capturedAny) {
+        nextTurn();
+      }
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      turn = 0;
+      sixes = 0;
+      pos = [-1, -1, -1, -1];
+      statusEl.textContent = "الدور: الأحمر | النرد: -";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
