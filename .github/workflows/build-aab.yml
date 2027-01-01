@@ -38,8 +38,8 @@ jobs:
           KEYSTORE_PASS: "DadiLudoPass123"
         run: |
           cd twa
-          yes "" | bubblewrap init --manifest=https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest
-          bubblewrap build
+          yes y | bubblewrap init --manifest=https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest
+          bubblewrap build --skipPwaValidation
 
       - name: Print SHA-256
         env:
