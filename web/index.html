@@ -3,22 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ludo Star Clone - Live Preview</title>
+  <title>Ludo Star Clone</title>
   <style>
+    :root {
+      --bg: #0c0c12;
+      --card: #161622;
+      --red: #e11d48;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --blue: #2563eb;
+      --tile: #1f1f2e;
+      --border: #34344d;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, sans-serif;
-      background: #0b0b10;
-      color: #f4f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px;
-      gap: 14px;
+      padding: 14px;
+      gap: 12px;
     }
+    h2 { margin: 4px 0; font-size: 20px; }
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
@@ -27,99 +39,215 @@
       background: #7c3aed;
       color: #fff;
       border: 0;
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
-      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
-    button.secondary {
-      background: #272736;
-    }
-    .track {
+    button.secondary { background: #27273a; }
+    .dice-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      color: #111;
       display: grid;
-      grid-template-columns: repeat(13, minmax(22px, 1fr));
-      gap: 4px;
-      max-width: 700px;
-      width: 100%;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
     }
-    .tile {
-      aspect-ratio: 1;
-      border-radius: 6px;
-      background: #171722;
-      border: 1px solid #2d2d42;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
+    #status {
+      font-size: 13px;
+      background: var(--card);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+      max-width: 440px;
     }
-    .safe { border-color: #eab308; }
-    .p0 { background: #dc2626; color: #fff; }
-    .p1 { background: #2563eb; color: #fff; }
-    .p2 { background: #16a34a; color: #fff; }
-    .p3 { background: #eab308; color: #111; }
+    .board {
+      width: min(94vw, 440px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      background: #11111a;
+      border: 3px solid #eab308;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 4px;
+      gap: 1px;
+    }
+    .cell {
+      background: var(--tile);
+      border-radius: 3px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      color: #94a3b8;
+    }
+    .base-r { background: rgba(225, 29, 72, 0.22); border: 1px solid var(--red); }
+    .base-g { background: rgba(22, 163, 74, 0.22); border: 1px solid var(--green); }
+    .base-y { background: rgba(234, 179, 8, 0.22); border: 1px solid var(--yellow); }
+    .base-b { background: rgba(37, 99, 235, 0.22); border: 1px solid var(--blue); }
+    .home-r { background: var(--red); color: #fff; }
+    .home-g { background: var(--green); color: #fff; }
+    .home-y { background: var(--yellow); color: #111; }
+    .home-b { background: var(--blue); color: #fff; }
+    .safe::after { content: "★"; font-size: 10px; color: #facc15; }
+    .center-home {
+      grid-column: 7 / span 3;
+      grid-row: 7 / span 3;
+      background: conic-gradient(
+        var(--green) 0deg 90deg,
+        var(--yellow) 90deg 180deg,
+        var(--blue) 180deg 270deg,
+        var(--red) 270deg 360deg
+      );
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 4px #000;
+      font-size: 13px;
+    }
+    .token {
+      width: 78%;
+      height: 78%;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .t0 { background: var(--red); }
+    .t1 { background: var(--green); }
+    .t2 { background: var(--yellow); color: #111; }
+    .t3 { background: var(--blue); }
   </style>
 </head>
 <body>
-  <h2>Ludo Star Clone — نسخة اللعب</h2>
+  <h2>Ludo Star Clone</h2>
   <div class="controls">
-    <button id="rollBtn">ارمي النرد (1–6)</button>
-    <button id="resetBtn" class="secondary">إعادة المباراة</button>
-    <div id="status">الدور: الأحمر | النرد: -</div>
+    <div class="dice-box" id="diceBox">-</div>
+    <button id="rollBtn">ارمي النرد</button>
+    <button id="resetBtn" class="secondary">إعادة</button>
   </div>
-  <div class="track" id="track"></div>
+  <div id="status">الدور: الأحمر | احتاج 6 لإخراج بيدق</div>
+  <div class="board" id="board"></div>
 
   <script>
+    // مسار 52 خانة حول اللوحة (row, col من 0 إلى 14)
+    const PATH = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+    ];
+    const START_IDX = [0, 13, 26, 39];
     const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-    const TOTAL = 52;
-    const NAMES = ["الأحمر", "الأزرق", "الأخضر", "الأصفر"];
-    const CLASSES = ["p0", "p1", "p2", "p3"];
-    const LABELS = ["R", "B", "G", "Y"];
+    const NAMES = ["الأحمر", "الأخضر", "الأصفر", "الأزرق"];
+    const BASES = [
+      [[1,1],[1,4],[4,1],[4,4]],
+      [[1,10],[1,13],[4,10],[4,13]],
+      [[10,10],[10,13],[13,10],[13,13]],
+      [[10,1],[10,4],[13,1],[13,4]]
+    ];
 
     let turn = 0;
     let sixes = 0;
-    let pos = [-1, -1, -1, -1];
+    // -1 = في القاعدة، 0..51 = خطوات من بداية اللاعب، 56 = وصل للبيت
+    let tokens = Array.from({ length: 4 }, () => [-1, -1, -1, -1]);
 
-    const trackEl = document.getElementById("track");
+    const boardEl = document.getElementById("board");
+    const diceBox = document.getElementById("diceBox");
     const statusEl = document.getElementById("status");
 
+    function globalPos(player, step) {
+      if (step < 0 || step >= 52) return null;
+      return (START_IDX[player] + step) % 52;
+    }
+
     function render() {
-      trackEl.innerHTML = "";
-      for (let i = 0; i < TOTAL; i++) {
-        const div = document.createElement("div");
-        div.className = "tile" + (SAFE.has(i) ? " safe" : "");
-        const here = [];
-        for (let p = 0; p < 4; p++) {
-          if (pos[p] === i) here.push(p);
+      boardEl.innerHTML = "";
+      const grid = Array.from({ length: 15 }, () => Array(15).fill(null));
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if (r >= 6 && r <= 8 && c >= 6 && c <= 8) continue;
+          const el = document.createElement("div");
+          el.className = "cell";
+          if (r < 6 && c < 6) el.classList.add("base-r");
+          else if (r < 6 && c > 8) el.classList.add("base-g");
+          else if (r > 8 && c > 8) el.classList.add("base-y");
+          else if (r > 8 && c < 6) el.classList.add("base-b");
+
+          if (r === 7 && c >= 1 && c <= 5) el.classList.add("home-r");
+          if (c === 7 && r >= 1 && r <= 5) el.classList.add("home-g");
+          if (r === 7 && c >= 9 && c <= 13) el.classList.add("home-y");
+          if (c === 7 && r >= 9 && r <= 13) el.classList.add("home-b");
+
+          grid[r][c] = el;
+          boardEl.appendChild(el);
         }
-        if (here.length === 1) {
-          div.classList.add(CLASSES[here[0]]);
-          div.textContent = LABELS[here[0]];
-        } else if (here.length > 1) {
-          div.textContent = "⚔️";
-        } else {
-          div.textContent = i;
-        }
-        trackEl.appendChild(div);
+      }
+
+      PATH.forEach(([r, c], idx) => {
+        if (SAFE.has(idx) && grid[r][c]) grid[r][c].classList.add("safe");
+      });
+
+      const center = document.createElement("div");
+      center.className = "center-home";
+      center.textContent = "HOME";
+      boardEl.appendChild(center);
+
+      for (let p = 0; p < 4; p++) {
+        tokens[p].forEach((step, i) => {
+          let coord = null;
+          if (step === -1) coord = BASES[p][i];
+          else if (step < 52) coord = PATH[globalPos(p, step)];
+          else coord = [7, 7];
+
+          const [r, c] = coord;
+          const cell = grid[r]?.[c];
+          if (cell) {
+            cell.innerHTML = "";
+            const tok = document.createElement("div");
+            tok.className = `token t${p}`;
+            tok.textContent = i + 1;
+            cell.appendChild(tok);
+          }
+        });
       }
     }
 
-    function nextTurn() {
-      sixes = 0;
-      turn = (turn + 1) % 4;
+    function beep(freq = 520) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = freq;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (_) {}
     }
 
     document.getElementById("rollBtn").addEventListener("click", () => {
       const dice = Math.floor(Math.random() * 6) + 1;
-      let msg = "";
+      diceBox.textContent = dice;
+      beep(dice === 6 ? 780 : 480);
 
       if (dice === 6) {
-        sixes += 1;
+        sixes++;
         if (sixes >= 3) {
-          msg = "3 ستات متتالية! راح الدور";
-          nextTurn();
-          statusEl.textContent = `الدور: ${NAMES[turn]} | النرد: ${dice} | ${msg}`;
+          sixes = 0;
+          turn = (turn + 1) % 4;
+          statusEl.textContent = `3 ستات! راح الدور إلى ${NAMES[turn]}`;
           render();
           return;
         }
@@ -127,41 +255,48 @@
         sixes = 0;
       }
 
-      if (pos[turn] === -1) {
-        if (dice === 6) {
-          pos[turn] = 0;
-          msg = "خرج للخانة 0";
-        } else {
-          msg = "يحتاج 6 للخروج";
-        }
-      } else {
-        pos[turn] = (pos[turn] + dice) % TOTAL;
-        msg = `تقدم ${dice}`;
-      }
+      const pTokens = tokens[turn];
+      let idx = pTokens.findIndex(s => s === -1 && dice === 6);
+      if (idx === -1) idx = pTokens.findIndex(s => s >= 0 && s + dice <= 56);
 
-      let capturedAny = false;
-      if (pos[turn] >= 0 && !SAFE.has(pos[turn])) {
-        for (let p = 0; p < 4; p++) {
-          if (p !== turn && pos[p] === pos[turn]) {
-            pos[p] = -1;
-            capturedAny = true;
+      let note = "ما كاينش حركة";
+      let captured = false;
+
+      if (idx !== -1) {
+        pTokens[idx] = pTokens[idx] === -1 ? 0 : pTokens[idx] + dice;
+        note = pTokens[idx] === 56 ? `بيدق ${idx + 1} دخل للبيت!` : `بيدق ${idx + 1} تقدم ${dice}`;
+
+        const gPos = globalPos(turn, pTokens[idx]);
+        if (gPos !== null && !SAFE.has(gPos)) {
+          for (let op = 0; op < 4; op++) {
+            if (op === turn) continue;
+            tokens[op] = tokens[op].map(s => {
+              if (globalPos(op, s) === gPos) {
+                captured = true;
+                return -1;
+              }
+              return s;
+            });
+          }
+          if (captured) {
+            note += " — أكل الخصم!";
+            beep(920);
           }
         }
-        if (capturedAny) msg += " — أكل الخصم!";
       }
 
-      statusEl.textContent = `الدور: ${NAMES[turn]} | النرد: ${dice} | ${msg}`;
-      if (dice !== 6 && !capturedAny) {
-        nextTurn();
-      }
+      const extra = dice === 6 || captured;
+      if (!extra) turn = (turn + 1) % 4;
+      statusEl.textContent = `الدور: ${NAMES[turn]} | النرد: ${dice} | ${note}`;
       render();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       turn = 0;
       sixes = 0;
-      pos = [-1, -1, -1, -1];
-      statusEl.textContent = "الدور: الأحمر | النرد: -";
+      tokens = Array.from({ length: 4 }, () => [-1, -1, -1, -1]);
+      diceBox.textContent = "-";
+      statusEl.textContent = "الدور: الأحمر | احتاج 6 لإخراج بيدق";
       render();
     });
 
