@@ -21,9 +21,6 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
@@ -44,11 +41,29 @@ jobs:
         run: |
           set -e
           JDK_PATH="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-          SDK_PATH="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$JDK_PATH" ]; then
+            JDK_PATH="/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+          fi
+
+          SDK_PATH=""
+          for candidate in "$ANDROID_SDK_ROOT" "$ANDROID_HOME" "/usr/local/lib/android/sdk" "$HOME/Android/Sdk"; do
+            if [ -n "$candidate" ] && [ -d "$candidate/platforms" ]; then
+              SDK_PATH="$candidate"
+              break
+            fi
+          done
 
           echo "JDK_PATH=$JDK_PATH"
           echo "SDK_PATH=$SDK_PATH"
-          ls -la "$SDK_PATH"
+
+          if [ -z "$SDK_PATH" ]; then
+            echo "No valid Android SDK with platforms found. Listing /usr/local/lib/android if present:"
+            ls -la /usr/local/lib/android || true
+            exit 1
+          fi
+
+          export ANDROID_HOME="$SDK_PATH"
+          export ANDROID_SDK_ROOT="$SDK_PATH"
 
           mkdir -p "$HOME/.bubblewrap"
           cat << EOF > "$HOME/.bubblewrap/config.json"
