@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
@@ -33,11 +33,28 @@ jobs:
             -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
             -dname "CN=Dadi, OU=Game, O=Dadi, L=Algiers, S=Algiers, C=DZ"
 
-      - name: Init & Build TWA
+      - name: Configure Environment & Build TWA
         env:
           KEYSTORE_PASS: "DadiLudoPass123"
           ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          BUBBLEWRAP_KEYSTORE_PASSWORD: "DadiLudoPass123"
+          BUBBLEWRAP_KEY_PASSWORD: "DadiLudoPass123"
         run: |
+          set -e
+          JDK_PATH="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+          if [ ! -d "$JDK_PATH" ]; then
+            JDK_PATH="/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+          fi
+
+          mkdir -p "$HOME/.bubblewrap"
+          cat << EOF > "$HOME/.bubblewrap/config.json"
+          {
+            "jdkPath": "$JDK_PATH",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+
           cd twa
           cat << 'EOF' > twa-manifest.json
           {
@@ -46,23 +63,39 @@ jobs:
             "name": "Ludo Star",
             "launcherName": "Ludo Star",
             "display": "standalone",
+            "orientation": "portrait",
             "themeColor": "#000000",
+            "themeColorDark": "#000000",
             "navigationColor": "#000000",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#000000",
+            "navigationDividerColorDark": "#000000",
             "backgroundColor": "#000000",
             "enableNotifications": false,
             "startUrl": "/Dadi-s-game/web/",
             "iconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
             "maskableIconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "monochromeIconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
             "signingKey": {
               "path": "./keystore.jks",
               "alias": "dadi"
             },
             "appVersionCode": 1,
-            "appVersionName": "1.0.0"
+            "appVersionName": "1.0.0",
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest",
+            "fallbackType": "customtabs",
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/",
+            "minSdkVersion": 21
           }
           EOF
-          JDK_PATH="${JAVA_HOME:-$(dirname $(dirname $(readlink -f $(which java))))}"
-          printf "n\n%s\n%s\n" "$JDK_PATH" "$ANDROID_HOME" | bubblewrap build --skipPwaValidation
+
+          bubblewrap build --skipPwaValidation < /dev/null
 
       - name: Print SHA-256
         env:
