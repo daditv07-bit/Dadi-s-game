@@ -13,18 +13,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
-      - name: Generate Keystore & Build TWA
+      - name: Prepare TWA config & Keystore
         env:
           KEYSTORE_PASS: "DadiLudoPass123"
         run: |
@@ -34,11 +34,35 @@ jobs:
             -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
             -dname "CN=Dadi, OU=Game, O=Dadi, L=Algiers, S=Algiers, C=DZ"
 
-          bubblewrap init --manifest=https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest --yes || true
+          cat > twa-manifest.json << 'EOF'
+          {
+            "packageId": "com.daditv07.ludostar",
+            "host": "daditv07-bit.github.io",
+            "name": "Ludo Star Dadi",
+            "launcherName": "Ludo Star",
+            "display": "standalone",
+            "themeColor": "#121212",
+            "navigationColor": "#121212",
+            "backgroundColor": "#121212",
+            "enableNotifications": false,
+            "startUrl": "/Dadi-s-game/web/index.html",
+            "iconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "maskableIconUrl": "https://daditv07-bit.github.io/Dadi-s-game/web/icon-512.png",
+            "orientation": "portrait",
+            "signingKey": {
+              "path": "./keystore.jks",
+              "alias": "dadi"
+            },
+            "appVersionCode": 1,
+            "appVersionName": "1.0.0"
+          }
+          EOF
+
+          bubblewrap update --manifest=./twa-manifest.json --yes
           bubblewrap build --yes
 
           echo "=== SHA-256 FINGERPRINT ==="
-          keytool -list -v -keystore keystore.jks -alias dadi -storepass "$KEYSTORE_PASS" | grep SHA256 || true
+          keytool -list -v -keystore keystore.jks -alias dadi -storepass "$KEYSTORE_PASS" | grep SHA256
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
