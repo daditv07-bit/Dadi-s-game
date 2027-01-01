@@ -36,8 +36,6 @@ jobs:
       - name: Configure Environment & Build TWA
         env:
           KEYSTORE_PASS: "DadiLudoPass123"
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
           BUBBLEWRAP_KEYSTORE_PASSWORD: "DadiLudoPass123"
           BUBBLEWRAP_KEY_PASSWORD: "DadiLudoPass123"
         run: |
@@ -47,13 +45,34 @@ jobs:
             JDK_PATH="/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
           fi
 
+          SDK_PATH=""
+          for candidate in "$ANDROID_SDK_ROOT" "$ANDROID_HOME" "/usr/local/lib/android/sdk" "$HOME/Android/Sdk"; do
+            if [ -n "$candidate" ] && [ -d "$candidate" ]; then
+              SDK_PATH="$candidate"
+              break
+            fi
+          done
+
+          echo "Using JDK_PATH=$JDK_PATH"
+          echo "Using SDK_PATH=$SDK_PATH"
+
           mkdir -p "$HOME/.bubblewrap"
-          cat << EOF > "$HOME/.bubblewrap/config.json"
+          if [ -n "$SDK_PATH" ]; then
+            cat << EOF > "$HOME/.bubblewrap/config.json"
           {
             "jdkPath": "$JDK_PATH",
-            "androidSdkPath": "$ANDROID_HOME"
+            "androidSdkPath": "$SDK_PATH"
           }
           EOF
+          else
+            mkdir -p "$HOME/android-sdk"
+            cat << EOF > "$HOME/.bubblewrap/config.json"
+          {
+            "jdkPath": "$JDK_PATH",
+            "androidSdkPath": "$HOME/android-sdk"
+          }
+          EOF
+          fi
 
           cd twa
           cat << 'EOF' > twa-manifest.json
