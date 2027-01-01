@@ -45,25 +45,25 @@ jobs:
             JDK_PATH="/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
           fi
 
-          SDK_PATH=""
-          for candidate in "$ANDROID_SDK_ROOT" "$ANDROID_HOME" "/usr/local/lib/android/sdk" "$HOME/Android/Sdk"; do
-            if [ -n "$candidate" ] && [ -d "$candidate/platforms" ]; then
-              SDK_PATH="$candidate"
-              break
-            fi
-          done
+          SDK_PATH="$HOME/android-sdk"
+          mkdir -p "$SDK_PATH/cmdline-tools"
 
-          echo "JDK_PATH=$JDK_PATH"
-          echo "SDK_PATH=$SDK_PATH"
-
-          if [ -z "$SDK_PATH" ]; then
-            echo "No valid Android SDK with platforms found. Listing /usr/local/lib/android if present:"
-            ls -la /usr/local/lib/android || true
-            exit 1
+          if [ ! -x "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            rm -rf "$SDK_PATH/cmdline-tools/latest"
+            mv /tmp/cmdtools/cmdline-tools "$SDK_PATH/cmdline-tools/latest"
           fi
 
           export ANDROID_HOME="$SDK_PATH"
           export ANDROID_SDK_ROOT="$SDK_PATH"
+          export PATH="$SDK_PATH/cmdline-tools/latest/bin:$SDK_PATH/platform-tools:$PATH"
+
+          yes | sdkmanager --sdk_root="$SDK_PATH" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$SDK_PATH" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+          echo "JDK_PATH=$JDK_PATH"
+          echo "SDK_PATH=$SDK_PATH"
 
           mkdir -p "$HOME/.bubblewrap"
           cat << EOF > "$HOME/.bubblewrap/config.json"
