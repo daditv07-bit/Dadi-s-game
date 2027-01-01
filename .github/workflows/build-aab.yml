@@ -21,6 +21,9 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
@@ -41,38 +44,19 @@ jobs:
         run: |
           set -e
           JDK_PATH="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
-          if [ ! -d "$JDK_PATH" ]; then
-            JDK_PATH="/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
-          fi
+          SDK_PATH="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
 
-          SDK_PATH=""
-          for candidate in "$ANDROID_SDK_ROOT" "$ANDROID_HOME" "/usr/local/lib/android/sdk" "$HOME/Android/Sdk"; do
-            if [ -n "$candidate" ] && [ -d "$candidate" ]; then
-              SDK_PATH="$candidate"
-              break
-            fi
-          done
-
-          echo "Using JDK_PATH=$JDK_PATH"
-          echo "Using SDK_PATH=$SDK_PATH"
+          echo "JDK_PATH=$JDK_PATH"
+          echo "SDK_PATH=$SDK_PATH"
+          ls -la "$SDK_PATH"
 
           mkdir -p "$HOME/.bubblewrap"
-          if [ -n "$SDK_PATH" ]; then
-            cat << EOF > "$HOME/.bubblewrap/config.json"
+          cat << EOF > "$HOME/.bubblewrap/config.json"
           {
             "jdkPath": "$JDK_PATH",
             "androidSdkPath": "$SDK_PATH"
           }
           EOF
-          else
-            mkdir -p "$HOME/android-sdk"
-            cat << EOF > "$HOME/.bubblewrap/config.json"
-          {
-            "jdkPath": "$JDK_PATH",
-            "androidSdkPath": "$HOME/android-sdk"
-          }
-          EOF
-          fi
 
           cd twa
           cat << 'EOF' > twa-manifest.json
@@ -114,6 +98,7 @@ jobs:
           }
           EOF
 
+          bubblewrap update --skipPwaValidation < /dev/null || true
           bubblewrap build --skipPwaValidation < /dev/null
 
       - name: Print SHA-256
