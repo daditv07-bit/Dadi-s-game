@@ -1,0 +1,47 @@
+name: Build Android AAB (TWA)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Generate Keystore & Build TWA
+        env:
+          KEYSTORE_PASS: "DadiLudoPass123"
+        run: |
+          mkdir -p twa
+          cd twa
+          keytool -genkeypair -v -keystore keystore.jks -alias dadi -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+            -dname "CN=Dadi, OU=Game, O=Dadi, L=Algiers, S=Algiers, C=DZ"
+
+          bubblewrap init --manifest=https://daditv07-bit.github.io/Dadi-s-game/web/manifest.webmanifest --yes || true
+          bubblewrap build --yes
+
+          echo "=== SHA-256 FINGERPRINT ==="
+          keytool -list -v -keystore keystore.jks -alias dadi -storepass "$KEYSTORE_PASS" | grep SHA256 || true
+
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ludo-star-aab
+          path: twa/**/app-release*.aab
